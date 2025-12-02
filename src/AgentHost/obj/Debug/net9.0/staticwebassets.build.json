@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "hUlZcQDU7ofQTsiIqvAKAVaNJOL40wk78Bp4ZTPQQik=",
+  "Source": "AgentHost",
+  "BasePath": "_content/AgentHost",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

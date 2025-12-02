@@ -1,0 +1,87 @@
+<main class="layout">
+  <section class="status-panel">
+    <header>
+      <div>
+        <h2>System Status</h2>
+        <p>Live snapshot from the simulated infrastructure.</p>
+      </div>
+      <button type="button" (click)="refreshStatus()">Refresh</button>
+    </header>
+
+    <article *ngFor="let service of statuses" class="status-card" [class.degraded]="!service.isHealthy">
+      <div class="card-header">
+        <div>
+          <h3>{{ service.name }}</h3>
+          <p>{{ service.ownerTeam }} · v{{ service.currentVersion }}</p>
+        </div>
+        <span class="chip" [class.bad]="!service.isHealthy">{{ service.isHealthy ? '200 OK' : '503' }}</span>
+      </div>
+      <p class="meta">
+        Last restart: {{ service.lastRestartUtc | date: 'short' }}
+      </p>
+      <ul>
+        <li *ngFor="let log of service.logs | slice:-3">
+          <span class="log-time">{{ log.timestamp | date: 'shortTime' }}</span>
+          <span class="log-level">{{ log.level }}</span>
+          <span class="log-message">{{ log.message }}</span>
+        </li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="chat-panel">
+    <header>
+      <div>
+        <h2>SRE Agent Console</h2>
+        <p>Powered by Semantic Kernel Agents + Microsoft.Extensions.AI</p>
+      </div>
+    </header>
+
+    <div class="alert-input">
+      <label for="alertText">Alert payload</label>
+      <textarea
+        id="alertText"
+        rows="3"
+        [(ngModel)]="prompt"
+        placeholder="Describe the alert you want the agent to investigate">
+      </textarea>
+
+      <div class="actions">
+        <label>
+          <input type="checkbox" [(ngModel)]="multiAgent" />
+          Multi-agent handoff (Investigator → Executor)
+        </label>
+        <button type="button" (click)="sendAlert()" [disabled]="isLoading">
+          {{ isLoading ? 'Working...' : 'Send Alert' }}
+        </button>
+      </div>
+    </div>
+
+    <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="messages" *ngIf="messages.length > 0">
+      <div *ngFor="let message of messages; trackBy: trackMessage" class="message">
+        <div class="author">{{ message.author }}</div>
+        <div class="content">{{ message.content }}</div>
+        <div class="timestamp">{{ message.timestamp | date: 'shortTime' }}</div>
+      </div>
+    </div>
+
+    <div class="approvals" *ngIf="pendingApprovals.length > 0">
+      <h3>Pending approvals</h3>
+      <article *ngFor="let approval of pendingApprovals" class="approval-card">
+        <div>
+          <h4>{{ approval.functionName }}</h4>
+          <p>{{ approval.reason }}</p>
+          <code>{{ approval.arguments }}</code>
+        </div>
+        <button type="button" (click)="approveRequest(approval.id)" [disabled]="isLoading">
+          Approve
+        </button>
+      </article>
+      <button type="button" class="primary" (click)="approveAll()" [disabled]="isLoading">
+        Approve all
+      </button>
+    </div>
+  </section>
+</main>
